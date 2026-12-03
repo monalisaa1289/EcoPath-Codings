@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f6e4b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.json" />
+
+  <title>EcoPath-LIVE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --canvas: #f7f8f5;
+      --paper: #ffffff;
+      --ink: #14201a;
+      --sub: #4b5b52;
+      --hairline: #dce6e0;
+      --map-bg: #f1f6f3;
+      --block-fill: #e4ede8;
+      --emerald: #10b981;
+      --forest: #0f6e4b;
+      --mint-tint: #ecfdf5;
+      --mint-line: #a7f3d0;
+      --sun: #f59e0b;
+      --sun-tint: #fffbeb;
+      --sun-line: #fde68a;
+      --sky: #0284c7;
+      --sky-tint: #f0f9ff;
+      --sky-line: #bae6fd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(16, 185, 129, 0.08), transparent 36%),
+        radial-gradient(circle at 95% 12%, rgba(245, 158, 11, 0.07), transparent 32%),
+        var(--canvas);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .nav {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 22px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #059669 0%, #34d399 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    .logo-mark svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--sub);
+    }
+
+    .places {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .place-btn {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--hairline);
+      color: var(--sub);
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      transition: all 0.16s ease;
+    }
+
+    .place-btn:hover {
+      color: var(--ink);
+      background: var(--paper);
+      border-color: #c5d9ce;
+    }
+
+    .place-btn.active {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 110, 75, 0.22);
+    }
+
+    .search {
+      display: flex;
+      gap: 6px;
+    }
+
+    .search input {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 8px 15px;
+      font-size: 0.85rem;
+      color: var(--ink);
+      width: 190px;
+      outline: none;
+      min-height: 38px;
+    }
+
+    .search input:focus {
+      border-color: var(--emerald);
+    }
+
+    .ghost-btn,
+    .solid-btn,
+    .search button {
+      border-radius: 12px;
+      padding: 8px 15px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 38px;
+      transition: all 0.16s ease;
+    }
+
+    .search button,
+    .ghost-btn {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+    }
+
+    .search button:hover,
+    .ghost-btn:hover {
+      background: #f2f7f4;
+    }
+
+    .solid-btn {
+      background: linear-gradient(135deg, #0d7a52 0%, #10b981 100%);
+      border: 1px solid transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .solid-btn:hover {
+      filter: brightness(0.97);
+    }
+
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 6px 22px 48px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1.5px solid var(--hairline);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(20, 32, 26, 0.04);
+    }
+
+    .segment-box {
+      background: #fafcfb;
+      border: 1.5px solid var(--hairline);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .coord-box {
+      background: var(--canvas);
+      border: 1.5px solid var(--hairline);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ctrl-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--sub);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ctrl-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--forest);
+      cursor: pointer;
+    }
+
+    .ctrl-group select,
+    .ctrl-group input[type="text"] {
+      width: 100%;
+      background: var(--paper);
+      border: 1.5px solid var(--hairline);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.83rem;
+      color: var(--ink);
+      min-height: 38px;
+    }
+
+    .map-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .map-caption {
+      font-size: 0.84rem;
+      color: var(--sub);
+      margin: 0;
+    }
+
+    .map-stage {
+      position: relative;
+      width: 100%;
+      height: 490px;
+      border-radius: 14px;
+      border: 1.5px solid var(--hairline);
+      background: var(--map-bg);
+      overflow: hidden;
+      cursor: crosshair;
+    }
+
+    #spatialCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .map-badge-area {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--hairline);
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(20, 32, 26, 0.05);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--sub);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .spot-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .spot-name {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .spot-meta {
+      font-size: 0.8rem;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .pill-shady {
+      background: var(--mint-tint);
+      color: var(--forest);
+      border: 1px solid var(--mint-line);
+    }
+
+    .pill-low {
+      background: var(--sun-tint);
+      color: #92400e;
+      border: 1px solid var(--sun-line);
+    }
+
+    .best-pick-line {
+      font-size: 0.88rem;
+      color: var(--forest);
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.11) 0%, rgba(16, 185, 129, 0.04) 100%);
+      border: 1.5px solid var(--mint-line);
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .options-block {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .options-heading {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sub);
+      margin: 0;
+    }
+
+    .option-card {
+      background: #fafbfa;
+      border: 1.5px solid var(--hairline);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      min-height: 54px;
+      transition: all 0.15s ease;
+    }
+
+    .option-card:hover {
+      background: #f2f8f5;
+      border-color: #c5ded1;
+    }
+
+    .option-card.selected {
+      background: var(--mint-tint);
+      border-color: #6ee7b7;
+    }
+
+    .option-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .option-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      color: var(--forest);
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .option-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .option-sub {
+      font-size: 0.75rem;
+      color: var(--sub);
+    }
+
+    .option-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      padding: 4px 9px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .assistant-box {
+      background: linear-gradient(180deg, #f0f9ff 0%, #ecfdf5 100%);
+      border: 1.5px solid #bfe3d3;
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .asst-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .asst-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .asst-orb {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: inline-block;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .asst-orb.active {
+      background: #ef4444;
+      box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.24);
+    }
+
+    .asst-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .asst-lang-select {
+      background: var(--paper);
+      border: 1.5px solid var(--hairline);
+      border-radius: 10px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      min-height: 36px;
+      cursor: pointer;
+    }
+
+    .asst-speak-btn {
+      background: var(--paper);
+      border: 1.5px solid var(--hairline);
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--forest);
+      min-height: 36px;
+      cursor: pointer;
+    }
+
+    .asst-speak-btn:hover {
+      background: var(--mint-tint);
+    }
+
+    .asst-primary-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px;
+    }
+
+    @media (max-width: 500px) {
+      .asst-primary-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .asst-mic-btn {
+      background: linear-gradient(135deg, #047857 0%, #10b981 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      min-height: 44px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.2);
+    }
+
+    .asst-mic-btn.listening {
+      background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
+    }
+
+    .asst-wrong-btn {
+      background: var(--sun-tint);
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 44px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .asst-wrong-btn:hover {
+      background: #fef3c7;
+    }
+
+    .asst-transcript-line {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--sub);
+      min-height: 18px;
+    }
+
+    .asst-reply-bubble {
+      background: var(--paper);
+      border: 1.5px solid var(--hairline);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .asst-thread {
+      background: var(--paper);
+      border: 1.5px solid var(--hairline);
+      border-radius: 12px;
+      padding: 10px 12px;
+      max-height: 185px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .asst-thread-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--sub);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .asst-clear-btn {
+      background: transparent;
+      border: none;
+      color: var(--forest);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .asst-clear-btn:hover {
+      background: var(--mint-tint);
+    }
+
+    .chat-msg {
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      max-width: 92%;
+    }
+
+    .chat-msg-user {
+      align-self: flex-end;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+    }
+
+    .chat-msg-bot {
+      align-self: flex-start;
+      background: var(--mint-tint);
+      border: 1px solid var(--mint-line);
+      color: var(--ink);
+    }
+
+    .chat-who {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+      opacity: 0.85;
+    }
+
+    .asst-quick-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 500px) {
+      .asst-quick-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .asst-quick-btn {
+      background: var(--paper);
+      border: 1.5px solid var(--hairline);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink);
+      min-height: 38px;
+      cursor: pointer;
+    }
+
+    .asst-quick-btn:hover {
+      background: var(--mint-tint);
+      border-color: var(--mint-line);
+      color: var(--forest);
+    }
+
+    .asst-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    .asst-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--paper);
+      border: 1.5px solid var(--hairline);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.83rem;
+      color: var(--ink);
+      min-height: 38px;
+      outline: none;
+    }
+
+    .asst-input:focus {
+      border-color: var(--forest);
+    }
+
+    .asst-send-btn {
+      background: var(--forest);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 15px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-height: 38px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cool-box,
+    .flag-box {
+      background: #fafcfb;
+      border: 1.5px solid var(--hairline);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .box-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--sub);
+    }
+
+    .reason-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .reason-chip {
+      background: var(--paper);
+      border: 1.5px solid var(--hairline);
+      color: var(--sub);
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .reason-chip.active {
+      background: var(--mint-tint);
+      border-color: var(--mint-line);
+      color: var(--forest);
+    }
+
+    .reason-note-input {
+      width: 100%;
+      background: var(--paper);
+      border: 1.5px solid var(--hairline);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .cool-submit-btn {
+      background: var(--mint-tint);
+      border: 1px solid var(--mint-line);
+      color: var(--forest);
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .flag-btn {
+      background: #fff8f6;
+      border: 1px solid #fed7cc;
+      color: #9a3412;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cool-status,
+    .flag-status {
+      font-size: 0.75rem;
+      color: var(--sub);
+      line-height: 1.45;
+    }
+
+    .cool-status {
+      color: var(--forest);
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="brand-wrap">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M5 12C5 8.5 8 5.5 12 5.5C16 5.5 19 8.5 19 12C19 15.5 16 18.5 12 18.5C8 18.5 5 15.5 5 12Z" stroke="#ffffff" stroke-width="2" />
+          <path d="M12 8.2C14.3 8.2 16 9.8 16 12C16 14.2 14.3 15.8 12 15.8C9.7 15.8 8 14.2 8 12C8 9.8 9.7 8.2 12 8.2Z" fill="#ffffff" fill-opacity="0.92" />
+          <circle cx="12" cy="12" r="1.9" fill="#059669" />
+          <circle cx="18.2" cy="5.8" r="2.2" fill="#fde047" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">EcoPath-LIVE</h1>
+        <span class="brand-sub">Voice-guided shade &amp; direction navigator</span>
+      </div>
+    </div>
+
+    <div class="places">
+      <button class="place-btn active" type="button" onclick="selectPreset(0, this)">Matunga, Mumbai</button>
+      <button class="place-btn" type="button" onclick="selectPreset(1, this)">Dadar TT, Mumbai</button>
+      <button class="place-btn" type="button" onclick="selectPreset(2, this)">Shinjuku, Tokyo</button>
+      <button class="place-btn" type="button" onclick="selectPreset(3, this)">Soho, London</button>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+      <button class="solid-btn" type="button" id="liveLocBtn" onclick="toggleLiveLocation()">📍 Live Location</button>
+      <form class="search" onsubmit="searchPlace(event)">
+        <input type="text" id="searchInput" placeholder="Search any place..." />
+        <button type="submit">Go</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Card: Map Stage & Spot/Climate Controls -->
+    <section class="card">
+      <div class="map-top">
+        <p class="map-caption">Tap any spot on the map or speak/type a place name to move &amp; route.</p>
+        <button class="ghost-btn" type="button" onclick="centerMap()">Center</button>
+      </div>
+
+      <div class="map-stage" id="mapStage">
+        <canvas id="spatialCanvas"></canvas>
+        <div class="map-badge-area" id="areaBadge">Matunga College Area, Mumbai · ↗ Northeast</div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#10b981;"></i>Shady spots</span>
+        <span><i class="dot" style="background:#f59e0b;"></i>Your spot</span>
+        <span><i class="dot" style="background:#0284c7;"></i>Active pick</span>
+      </div>
+
+      <div class="segment-box" style="margin-top:14px;">
+        <div class="coord-box">
+          <div>
+            <div style="font-size:0.7rem;color:var(--sub);font-weight:700;text-transform:uppercase;">Coordinates</div>
+            <div id="sidebarCoords" style="font-weight:700;margin-top:2px;">19.02690° N, 72.84790° E</div>
+          </div>
+          <button class="ghost-btn" type="button" onclick="centerMap()">Center</button>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="nameField">Spot Label</label>
+          <input type="text" id="nameField" oninput="applyControls()" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="ctrl-group">
+            <label for="shadeSlider">
+              <span>Shade Cover</span>
+              <strong id="shadeNum">18%</strong>
+            </label>
+            <input type="range" id="shadeSlider" min="0" max="100" value="18" oninput="document.getElementById('shadeNum').textContent = this.value + '%'; applyControls();" />
+          </div>
+
+          <div class="ctrl-group">
+            <label for="tempSlider">
+              <span>Ambient Temp</span>
+              <strong id="tempNum">31°C</strong>
+            </label>
+            <input type="range" id="tempSlider" min="16" max="44" value="31" oninput="document.getElementById('tempNum').textContent = this.value + '°C'; applyControls();" />
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="noiseField">Noise Level</label>
+          <select id="noiseField" onchange="applyControls()">
+            <option value="Calm">Calm</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Busy" selected>Busy</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Card: Direction Options + Eco Assistant + Feedback Segments -->
+    <section class="card inspector">
+      <div class="spot-head">
+        <div>
+          <h2 class="spot-name" id="spotName">Matunga College Area, Mumbai</h2>
+          <div class="spot-meta" id="spotMeta">19.0269, 72.8479 · 18% shade · 31°C · Busy</div>
+        </div>
+        <span class="pill pill-low" id="spotPill">Low Shade</span>
+      </div>
+
+      <p class="best-pick-line" id="bestPickLine">
+        The Best Place that I'll recommend is Five Gardens Canopy Walk — lush shade, easy vibe!
+      </p>
+
+      <div class="options-block">
+        <div class="options-heading">Direction options around you</div>
+        <div id="optionsList"></div>
+      </div>
+
+      <div class="action-row">
+        <button class="solid-btn" type="button" onclick="showRoute()">Show Direction on Map</button>
+        <button class="ghost-btn" type="button" onclick="moveToActiveOption()">Go to Pick</button>
+      </div>
+
+      <!-- Eco Assistant Box -->
+      <div class="assistant-box" id="siriGoogleBox" aria-live="polite">
+        <div class="asst-header">
+          <div class="asst-title-wrap">
+            <span class="asst-orb" id="asstOrb"></span>
+            <span>Eco Assistant</span>
+          </div>
+          <div class="asst-controls">
+            <select id="asstLangSelect" class="asst-lang-select" aria-label="Assistant language" onchange="onAsstLangChange()">
+              <option value="en" selected>English</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="mr">मराठी (Marathi)</option>
+              <option value="bn">বাংলা (Bengali)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="te">తెలుగు (Telugu)</option>
+              <option value="gu">ગુજરાતી (Gujarati)</option>
+              <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              <option value="ml">മലയാളം (Malayalam)</option>
+              <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+              <option value="ur">اردو (Urdu)</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="ja">日本語</option>
+            </select>
+            <button type="button" id="asstSpeakBtn" class="asst-speak-btn" onclick="speakNow()">🔊 Speak</button>
+          </div>
+        </div>
+
+        <div class="asst-primary-row">
+          <button type="button" id="asstMicBtn" class="asst-mic-btn" onclick="toggleAssistantMic()">
+            <span id="asstMicIcon">🎤</span>
+            <span id="asstMicLabel">Tap Mic &amp; Say Where You Are</span>
+          </button>
+          <button type="button" class="asst-wrong-btn" onclick="handleWrongWayFix()">
+            ↩ Wrong Way Fix
+          </button>
+        </div>
+
+        <div class="asst-transcript-line" id="asstTranscriptLine">
+          Try saying "I am in Marine Lines", "Best shady spot in Marine Lines", or "Wrong turn".
+        </div>
+
+        <div class="asst-reply-bubble" id="asstReplyText"></div>
+
+        <div class="asst-thread" id="asstThreadWrap">
+          <div class="asst-thread-head">
+            <span>Chat with Eco Assistant</span>
+            <button type="button" class="asst-clear-btn" onclick="clearAssistantThread()">Clear chat</button>
+          </div>
+          <div id="asstThreadList" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+
+        <div class="asst-quick-row">
+          <button type="button" class="asst-quick-btn" onclick="runQuickPrompt('direction')">🧭 Best Shade Here</button>
+          <button type="button" class="asst-quick-btn" onclick="handleWrongWayFix()">↩ Wrong Turn</button>
+          <button type="button" class="asst-quick-btn" onclick="runQuickPrompt('shade')">🌳 Breeze &amp; Cool</button>
+        </div>
+
+        <form class="asst-form" onsubmit="handleAssistantTextSubmit(event)">
+          <input
+            type="text"
+            id="asstTextInput"
+            class="asst-input"
+            placeholder="Say or type e.g. 'I am in Marine Lines' or 'Dadar'..."
+          />
+          <button type="submit" class="asst-send-btn">Go / Ask</button>
+        </form>
+      </div>
+
+      <div class="cool-box" id="coolBox">
+        <div class="box-top">
+          <span>Why is this spot cool enough to stay?</span>
+          <button class="cool-submit-btn" type="button" onclick="submitCoolReason()">Submit</button>
+        </div>
+        <div class="reason-row" id="coolReasonRow">
+          <button type="button" class="reason-chip active" onclick="pickCoolReason('Deep tree shade', this)">Deep tree shade</button>
+          <button type="button" class="reason-chip" onclick="pickCoolReason('Cool breeze', this)">Cool breeze</button>
+          <button type="button" class="reason-chip" onclick="pickCoolReason('Calm & peaceful', this)">Calm &amp; peaceful</button>
+          <button type="button" class="reason-chip" onclick="pickCoolReason('Shady + airy', this)">Shady + airy</button>
+          <button type="button" class="reason-chip" onclick="pickCoolReason('Easy place to sit', this)">Easy place to sit</button>
+        </div>
+        <input type="text" id="coolNoteInput" class="reason-note-input" placeholder="Optional: write a short sentence on why it feels cool to stay..." />
+        <div class="cool-status" id="coolStatus">
+          Highlight: Deep tree shade + cool crosswind make this spot easy to stay in.
+        </div>
+      </div>
+
+      <div class="flag-box" id="flagBox">
+        <div class="box-top">
+          <span>Why isn't this spot cool enough to stay?</span>
+          <div style="display:flex;gap:6px;">
+            <button class="flag-btn" type="button" onclick="reportMismatch()">Submit</button>
+            <button class="flag-btn" type="button" onclick="reportMismatch()">Flag spot</button>
+          </div>
+        </div>
+        <div class="reason-row" id="reasonRow">
+          <button type="button" class="reason-chip active" onclick="pickReason('Not shady', this)">Not shady</button>
+          <button type="button" class="reason-chip" onclick="pickReason('No breeze', this)">No breeze</button>
+          <button type="button" class="reason-chip" onclick="pickReason('Sun-baked & hot', this)">Sun-baked &amp; hot</button>
+          <button type="button" class="reason-chip" onclick="pickReason('Too noisy', this)">Too noisy</button>
+          <button type="button" class="reason-chip" onclick="pickReason('Crowded / exposed', this)">Crowded / exposed</button>
+        </div>
+        <input type="text" id="reasonNoteInput" class="reason-note-input" placeholder="Optional: write a short sentence on why it isn't cool enough..." />
+        <div class="flag-status" id="flagStatus">
+          0/10 flags · Fixed rule: 10 flags pause a spot for 2.5 days, then it returns automatically.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PRESETS = [
+      { name: "Matunga College Area, Mumbai", lat: 19.0269, lon: 72.8479 },
+      { name: "Dadar TT Circle, Mumbai", lat: 19.0213, lon: 72.8424 },
+      { name: "Shinjuku, Tokyo", lat: 35.6895, lon: 139.6917 },
+      { name: "Soho, London", lat: 51.5136, lon: -0.1365 }
+    ];
+
+    const SPOTS = [
+      { name: "Five Gardens Canopy Walk", place: "Matunga, Mumbai", lat: 19.0298, lon: 72.8512, shade: 82, wind: 15, breeze: "Breezy", noise: "Calm", vibe: "lush shade + cool breeze, easy vibe!" },
+      { name: "Matunga Shaded Lane", place: "Matunga, Mumbai", lat: 19.0252, lon: 72.8458, shade: 68, wind: 10, breeze: "Light Breeze", noise: "Calm", vibe: "cozy shade + gentle wind, super chill!" },
+      { name: "Campus Green Courtyard", place: "Matunga, Mumbai", lat: 19.0276, lon: 72.8469, shade: 74, wind: 13, breeze: "Breezy", noise: "Moderate", vibe: "quick shade + fresh crosswind nearby!" },
+      { name: "Shinjuku Gyoen Shaded Grove", place: "Tokyo, Japan", lat: 35.6852, lon: 139.7100, shade: 85, wind: 14, breeze: "Breezy", noise: "Calm", vibe: "big trees + cool air, peaceful reset!" },
+      { name: "Yoyogi Shaded Path", place: "Tokyo, Japan", lat: 35.6717, lon: 139.6949, shade: 78, wind: 16, breeze: "Windy", noise: "Calm", vibe: "breezy walk, crisp shade!" },
+      { name: "Soho Square Canopy", place: "London, UK", lat: 51.5150, lon: -0.1322, shade: 72, wind: 12, breeze: "Breezy", noise: "Calm", vibe: "classic green shade + steady breeze!" },
+      { name: "Green Park Shaded Walk", place: "London, UK", lat: 51.5067, lon: -0.1428, shade: 80, wind: 15, breeze: "Breezy", noise: "Calm", vibe: "wide shade + open wind flow!" },
+      { name: "Bryant Park Shaded Terrace", place: "New York, USA", lat: 40.7536, lon: -73.9832, shade: 76, wind: 11, breeze: "Light Breeze", noise: "Moderate", vibe: "lively spot with solid shade & air!" },
+      { name: "Central Park South Tree Edge", place: "New York, USA", lat: 40.7644, lon: -73.9730, shade: 84, wind: 16, breeze: "Windy", noise: "Calm", vibe: "deep canopy + strong breeze, instant relief!" },
+      { name: "Dadar TT Shaded Garden Pocket", place: "Dadar TT, Mumbai", lat: 19.0226, lon: 72.8438, shade: 79, wind: 15, breeze: "Breezy", noise: "Moderate", vibe: "shady corner + sea breeze near Dadar TT!" },
+      { name: "Five Gardens Breezy Walk", place: "Dadar TT / Matunga, Mumbai", lat: 19.0285, lon: 72.8498, shade: 84, wind: 16, breeze: "Windy", noise: "Calm", vibe: "canopy shade + strong airflow!" },
+      { name: "Marine Drive Promenade Shade Trees", place: "Marine Lines, Mumbai", lat: 18.9447, lon: 72.8235, shade: 83, wind: 18, breeze: "Sea Breeze", noise: "Calm", vibe: "cool ocean breeze + shaded promenade walk!" },
+      { name: "Oval Maidan West Canopy Lawn", place: "Marine Lines, Mumbai", lat: 18.9369, lon: 72.8277, shade: 79, wind: 15, breeze: "Breezy", noise: "Calm", vibe: "wide green lawn + breezy shade!" },
+      { name: "Cross Maidan Shaded Corner", place: "Marine Lines, Mumbai", lat: 18.9388, lon: 72.8315, shade: 74, wind: 14, breeze: "Breezy", noise: "Moderate", vibe: "open breeze + leafy edge to cool down!" }
+    ];
+
+    const DIRECTIONS = [
+      { word: "north", title: "North", arrow: "↑", oppositeIdx: 4,
+        hi: "उत्तर", mr: "उत्तर", bn: "উত্তর", ta: "வடக்கு", te: "ఉత్తరం", gu: "ઉત્તર", kn: "ಉತ್ತರ", ml: "വടക്കോട്ട്", pa: "ਉੱਤਰ", ur: "شمال",
+        es: "Norte", fr: "Nord", de: "Norden", ja: "北" },
+      { word: "northeast", title: "Northeast", arrow: "↗", oppositeIdx: 5,
+        hi: "उत्तर पूर्व", mr: "ईशान्य", bn: "উত্তর-পূর্ব", ta: "வடகிழக்கு", te: "ఈశాన్యం", gu: "ઈશાન", kn: "ಈಶಾನ್ಯ", ml: "വടക്കു-കിഴക്ക്", pa: "ਉੱਤਰ-ਪੂਰਬ", ur: "شمال مشرق",
+        es: "Noreste", fr: "Nord-Est", de: "Nordosten", ja: "北東" },
+      { word: "east", title: "East", arrow: "→", oppositeIdx: 6,
+        hi: "पूर्व", mr: "पूर्व", bn: "পূর্ব", ta: "கிழக்கு", te: "తూర్పు", gu: "પૂર્વ", kn: "ಪೂರ್ವ", ml: "കിഴക്കോട്ട്", pa: "ਪੂਰਬ", ur: "مشرق",
+        es: "Este", fr: "Est", de: "Osten", ja: "東" },
+      { word: "southeast", title: "Southeast", arrow: "↘", oppositeIdx: 7,
+        hi: "दक्षिण पूर्व", mr: "आग्नेय", bn: "দক্ষিণ-পূর্ব", ta: "தென்கிழக்கு", te: "ఆగ్నేయం", gu: "અગ્નિ", kn: "ಆಗ್ನೇಯ", ml: "തെക്കു-കിഴക്ക്", pa: "ਦੱਖਣ-ਪੂਰਬ", ur: "جنوب مشرق",
+        es: "Sureste", fr: "Sud-Est", de: "Südosten", ja: "南東" },
+      { word: "south", title: "South", arrow: "↓", oppositeIdx: 0,
+        hi: "दक्षिण", mr: "दक्षिण", bn: "দক্ষিণ", ta: "தெற்கு", te: "దక్షిణం", gu: "દક્ષિણ", kn: "ದಕ್ಷಿಣ", ml: "തെക്കോട്ട്", pa: "ਦੱਖਣ", ur: "جنوب",
+        es: "Sur", fr: "Sud", de: "Süden", ja: "南" },
+      { word: "southwest", title: "Southwest", arrow: "↙", oppositeIdx: 1,
+        hi: "दक्षिण पश्चिम", mr: "नैऋत्य", bn: "দক্ষিণ-পশ্চিম", ta: "தென்கிழக்கு-மேற்கு", te: "నైరుతి", gu: "નૈઋત્ય", kn: "ನೈಋತ್ಯ", ml: "തെക്കു-പടിഞ്ഞാറ്", pa: "ਦੱਖਣ-ਪੱਛਮ", ur: "جنوب مغرب",
+        es: "Suroeste", fr: "Sud-Ouest", de: "Südwesten", ja: "南西" },
+      { word: "west", title: "West", arrow: "←", oppositeIdx: 2,
+        hi: "पश्चिम", mr: "पश्चिम", bn: "পশ্চিম", ta: "மேற்கு", te: "పశ్చిమ", gu: "પશ્ચિમ", kn: "ಪಶ್ಚಿಮ", ml: "പടിഞ്ഞാറോട്ട്", pa: "ਪੱਛਮ", ur: "مغرب",
+        es: "Oeste", fr: "Ouest", de: "Westen", ja: "西" },
+      { word: "northwest", title: "Northwest", arrow: "↖", oppositeIdx: 3,
+        hi: "उत्तर पश्चिम", mr: "वायव्य", bn: "উত্তর-পশ্চিম", ta: "வடமேற்கு", te: "వాయువ్యం", gu: "વાયવ્ય", kn: "ವಾಯವ್ಯ", ml: "വടക്കു-പടിഞ്ഞാറ്", pa: "ਉੱਤਰ-ਪੱਛਮ", ur: "شمال مغرب",
+        es: "Noroeste", fr: "Nord-Ouest", de: "Nordwesten", ja: "北西" }
+    ];
+
+    const LOCAL_ALIASES = {
+      "marine lines": { name: "Marine Lines, Mumbai", lat: 18.9437, lon: 72.8238 },
+      "marine drive": { name: "Marine Drive, Mumbai", lat: 18.9447, lon: 72.8235 },
+      "dadar tt": { name: "Dadar TT Circle, Mumbai", lat: 19.0213, lon: 72.8424 },
+      "dadar": { name: "Dadar, Mumbai", lat: 19.0178, lon: 72.8478 },
+      "matunga": { name: "Matunga, Mumbai", lat: 19.0269, lon: 72.8479 },
+      "matunga college": { name: "Matunga College Area, Mumbai", lat: 19.0269, lon: 72.8479 },
+      "five gardens": { name: "Five Gardens, Matunga", lat: 19.0298, lon: 72.8512 },
+      "bandra": { name: "Bandra West, Mumbai", lat: 19.0596, lon: 72.8295 },
+      "juhu": { name: "Juhu, Mumbai", lat: 19.1075, lon: 72.8263 },
+      "shinjuku": { name: "Shinjuku, Tokyo", lat: 35.6895, lon: 139.6917 },
+      "soho": { name: "Soho, London", lat: 51.5136, lon: -0.1365 }
+    };
+
+    const LANG_LOCALE = {
+      en: "en-US", hi: "hi-IN", mr: "mr-IN", bn: "bn-IN", ta: "ta-IN",
+      te: "te-IN", gu: "gu-IN", kn: "kn-IN", ml: "ml-IN", pa: "pa-IN",
+      ur: "ur-PK", es: "es-ES", fr: "fr-FR", de: "de-DE", ja: "ja-JP"
+    };
+
+    let asstLang = "en";
+    let asstLastSpoken = "";
+    let speechRec = null;
+    let listeningActive = false;
+    let voiceKeepAliveTimer = null;
+    let conversationLog = [];
+
+    function appendConversationTurn(speaker, text) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      conversationLog.push({ speaker, text: clean });
+      if (conversationLog.length > 16) {
+        conversationLog = conversationLog.slice(-16);
+      }
+      renderConversationThread();
+    }
+
+    function clearAssistantThread() {
+      conversationLog = [];
+      renderConversationThread();
+    }
+
+    function renderConversationThread() {
+      const listEl = document.getElementById("asstThreadList");
+      if (!listEl) return;
+      if (conversationLog.length === 0) {
+        listEl.innerHTML = `<div style="font-size:0.78rem;color:var(--sub);">Say or ask something like a friend, and our two-way chat will appear here.</div>`;
+        return;
+      }
+      listEl.innerHTML = conversationLog
+        .map(turn => {
+          const isUser = turn.speaker === "you";
+          const cls = isUser ? "chat-msg chat-msg-user" : "chat-msg chat-msg-bot";
+          const label = isUser ? "You (Friend)" : "Eco Assistant";
+          return `<div class="${cls}"><span class="chat-who">${escapeHtml(label)}</span>${escapeHtml(turn.text)}</div>`;
+        })
+        .join("");
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function unlockAudioOutput() {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.resume();
+        window.speechSynthesis.getVoices();
+      } catch (_) {}
+    }
+
+    function speakNaturalWords(msg) {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        setAssistantListeningUi(false, "Speech synthesis is not available in this browser.");
+        return;
+      }
+      const cleanWords = String(msg || "")
+        .replace(/[↑↗→↘↓↙←↖↩🔊🎤🌳🧭🔄]/g, " ")
+        .replace(/~/g, " about ")
+        .replace(/\//g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!cleanWords) return;
+
+      try {
+        unlockAudioOutput();
+        if (voiceKeepAliveTimer) {
+          clearInterval(voiceKeepAliveTimer);
+          voiceKeepAliveTimer = null;
+        }
+
+        const utter = new SpeechSynthesisUtterance(cleanWords);
+        const voices = window.speechSynthesis.getVoices() || [];
+        const prefix = ((LANG_LOCALE[asstLang] || "en-US").split("-")[0] || "en").toLowerCase();
+        const matchedVoice =
+          voices.find(v => (v.lang || "").toLowerCase().startsWith(prefix)) ||
+          voices.find(v => (v.lang || "").toLowerCase().startsWith("en")) ||
+          voices[0] ||
+          null;
+
+        if (matchedVoice) {
+          utter.voice = matchedVoice;
+          utter.lang = matchedVoice.lang;
+        } else {
+          utter.lang = LANG_LOCALE[asstLang] || "en-US";
+        }
+        utter.rate = 0.95;
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+
+        utter.onstart = function () {
+          setAssistantListeningUi(listeningActive, "Speaking directions...");
+        };
+
+        utter.onend = function () {
+          if (voiceKeepAliveTimer) {
+            clearInterval(voiceKeepAliveTimer);
+            voiceKeepAliveTimer = null;
+          }
+          setAssistantListeningUi(listeningActive, "Spoke directions aloud.");
+        };
+
+        utter.onerror = function () {
+          if (voiceKeepAliveTimer) {
+            clearInterval(voiceKeepAliveTimer);
+            voiceKeepAliveTimer = null;
+          }
+          try {
+            const fallback = new SpeechSynthesisUtterance(cleanWords);
+            const enVoice = (window.speechSynthesis.getVoices() || []).find(v =>
+              (v.lang || "").toLowerCase().startsWith("en")
+            );
+            if (enVoice) {
+              fallback.voice = enVoice;
+              fallback.lang = enVoice.lang;
+            }
+            fallback.volume = 1.0;
+            window.speechSynthesis.speak(fallback);
+          } catch (_) {
+            setAssistantListeningUi(listeningActive, "Could not play audio on this device. Text reply shown below.");
+          }
+        };
+
+        window.speechSynthesis.cancel();
+        setTimeout(() => {
+          try {
+            window.speechSynthesis.speak(utter);
+            voiceKeepAliveTimer = setInterval(() => {
+              if (!window.speechSynthesis.speaking) {
+                clearInterval(voiceKeepAliveTimer);
+                voiceKeepAliveTimer = null;
+                return;
+              }
+              if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+              }
+            }, 250);
+          } catch (_) {}
+        }, 60);
+      } catch (_) {}
+    }
+
+    function speakNow() {
+      unlockAudioOutput();
+      const bubble = document.getElementById("asstReplyText");
+      const textToSpeak = asstLastSpoken || (bubble ? bubble.textContent : "");
+      if (!textToSpeak) {
+        updateAssistant("direction", "", true);
+        return;
+      }
+      speakNaturalWords(textToSpeak);
+    }
+
+    function detectLanguageFromSpeech(text) {
+      const t = String(text || "");
+      if (!t.trim()) return null;
+      if (/[\u0900-\u097F]/.test(t)) {
+        if (/\b(कुठे|दिशा|पुढे|जाऊ|रस्ता|चुकी|सावली|वारा|मागे)\b/.test(t)) return "mr";
+        return "hi";
+      }
+      if (/[\u0980-\u09FF]/.test(t)) return "bn";
+      if (/[\u0B80-\u0BFF]/.test(t)) return "ta";
+      if (/[\u0C00-\u0C7F]/.test(t)) return "te";
+      if (/[\u0A80-\u0AFF]/.test(t)) return "gu";
+      if (/[\u0C80-\u0CFF]/.test(t)) return "kn";
+      if (/[\u0D00-\u0D7F]/.test(t)) return "ml";
+      if (/[\u0A00-\u0A7F]/.test(t)) return "pa";
+      if (/[\u0600-\u06FF]/.test(t)) return "ur";
+      if (/[\u3040-\u30FF]/.test(t)) return "ja";
+      const low = t.toLowerCase();
+      if (/\b(hola|direccion|dirección|camino|sombra|viento|girar)\b/.test(low)) return "es";
+      if (/\b(bonjour|direction|chemin|ombre|vent|tourner)\b/.test(low)) return "fr";
+      if (/\b(hallo|richtung|weg|schatten|wind|abbiegen)\b/.test(low)) return "de";
+      return null;
+    }
+
+    function extractPlaceFromPhrase(rawPhrase) {
+      let s = String(rawPhrase || "").trim();
+      if (!s) return "";
+
+      const inMatch = s.match(/\b(?:in|at|near|around|from|to)\s+([a-zA-Z\s]{2,45})$/i);
+      if (inMatch && inMatch[1]) {
+        s = inMatch[1].trim();
+      }
+
+      s = s
+        .replace(/^(hey siri|ok google|hey google|ecopath|assistant|please|hi|hello)\b[\s,:-]*/i, "")
+        .replace(/^(i am in|i'm in|im in|i am at|i'm at|im at|currently in|currently at|right now in|right now at|go to|take me to|move to|show me|find|give me|where is|navigate to)\s+/i, "")
+        .replace(/\b(best|shady|cool|breezy|spot|spots|place|places|around me|right now|currently|please|thanks|thank you)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      return s;
+    }
+
+    async function moveMapToPlaceName(rawPlace) {
+      const clean = extractPlaceFromPhrase(rawPlace);
+      if (!clean) return false;
+      const key = clean.toLowerCase();
+
+      let hit = null;
+      if (LOCAL_ALIASES[key]) {
+        hit = LOCAL_ALIASES[key];
+      } else {
+        const aliasKeys = Object.keys(LOCAL_ALIASES).sort((a, b) => b.length - a.length);
+        for (const k of aliasKeys) {
+          if (key.includes(k)) {
+            hit = LOCAL_ALIASES[k];
+            break;
+          }
+        }
+      }
+
+      if (hit) {
+        state.lat = hit.lat;
+        state.lon = hit.lon;
+        state.name = hit.name;
+        state.shade = 20;
+        state.noise = "Moderate";
+        centerView = { lat: state.lat, lon: state.lon };
+        selectedOptionIdx = 0;
+        routeVisible = true;
+        syncInputs();
+        render();
+        return true;
+      }
+
+      const presetMatch = PRESETS.find(p => p.name.toLowerCase().includes(key) || key.includes(p.name.split(",")[0].toLowerCase()));
+      if (presetMatch) {
+        state.lat = presetMatch.lat;
+        state.lon = presetMatch.lon;
+        state.name = presetMatch.name;
+        state.shade = 20;
+        state.noise = "Moderate";
+        centerView = { lat: state.lat, lon: state.lon };
+        selectedOptionIdx = 0;
+        routeVisible = true;
+        syncInputs();
+        render();
+        return true;
+      }
+
+      const spotMatch = SPOTS.find(s => s.name.toLowerCase().includes(key) || s.place.toLowerCase().includes(key));
+      if (spotMatch) {
+        state.lat = spotMatch.lat;
+        state.lon = spotMatch.lon;
+        state.name = spotMatch.name;
+        state.shade = spotMatch.shade;
+        state.noise = spotMatch.noise;
+        centerView = { lat: state.lat, lon: state.lon };
+        selectedOptionIdx = 0;
+        routeVisible = true;
+        syncInputs();
+        render();
+        return true;
+      }
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(clean)}`,
+          { signal: controller.signal, headers: { "Accept": "application/json" } }
+        );
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.length > 0) {
+            state.lat = Number(parseFloat(data[0].lat).toFixed(5));
+            state.lon = Number(parseFloat(data[0].lon).toFixed(5));
+            state.name = data[0].display_name.split(",")[0];
+            state.shade = 20;
+            state.noise = "Moderate";
+            centerView = { lat: state.lat, lon: state.lon };
+            selectedOptionIdx = 0;
+            routeVisible = true;
+            syncInputs();
+            render();
+            return true;
+          }
+        }
+      } catch (_) {}
+
+      const hashSum = clean.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      const baseLat = 18.938 + ((hashSum % 19) - 9) * 0.004;
+      const baseLon = 72.826 + (((hashSum * 7) % 19) - 9) * 0.004;
+      const formattedPlace = clean.replace(/\b\w/g, c => c.toUpperCase());
+      state.lat = Number(baseLat.toFixed(5));
+      state.lon = Number(baseLon.toFixed(5));
+      state.name = formattedPlace;
+      state.shade = 20;
+      state.noise = "Moderate";
+      centerView = { lat: state.lat, lon: state.lon };
+      selectedOptionIdx = 0;
+      routeVisible = true;
+      syncInputs();
+      render();
+      return true;
+    }
+
+    async function processSpokenOrTypedCommand(text) {
+      const q = String(text || "").trim();
+      if (!q) {
+        appendConversationTurn("you", "Can you guide me to a cool shady spot?");
+        updateAssistant("direction", "", true);
+        return;
+      }
+
+      appendConversationTurn("you", q);
+
+      const detectedLang = detectLanguageFromSpeech(q);
+      if (detectedLang) {
+        syncAssistantLanguage(detectedLang);
+      }
+
+      const lower = q.toLowerCase();
+      const isPureWrongTurn = /^(wrong way|wrong turn|fix route|go back|opposite|turned wrong)\b/i.test(lower);
+
+      if (!isPureWrongTurn) {
+        const moved = await moveMapToPlaceName(q);
+        if (moved) {
+          updateAssistant("moved", q, true);
+          return;
+        }
+      }
+
+      updateAssistant(null, q, true);
+    }
+
+    function updateAssistant(mode, spokenOrTyped, shouldSpeak) {
+      const bubble = document.getElementById("asstReplyText");
+      if (!bubble) return;
+      const active = topOptions[selectedOptionIdx] || topOptions[0];
+      if (!active) return;
+
+      const detectedLang = detectLanguageFromSpeech(spokenOrTyped);
+      if (detectedLang) {
+        syncAssistantLanguage(detectedLang);
+      }
+
+      const dirLabel = active.dir[asstLang] || active.dir.title;
+      const oppDir = DIRECTIONS[active.dir.oppositeIdx] || active.dir;
+      const oppLabel = oppDir[asstLang] || oppDir.title;
+      const dist = Math.round(active.dist);
+      const mins = active.mins;
+      const spotName = active.spot.name;
+      const shade = active.spot.shade;
+      const breeze = active.spot.breeze || "Breezy";
+
+      const lower = String(spokenOrTyped || "").toLowerCase();
+      let resolved = mode;
+      if (!resolved) {
+        if (/wrong|lost|turn|fix|redirect|galat|chuk|गलत|चुकी|間違|mal|falsch/.test(lower)) {
+          resolved = "redirect";
+        } else if (/opposite|back|ulta|उलट|反対/.test(lower)) {
+          resolved = "opposite";
+        } else if (/shade|cool|breeze|wind|hot|सावली|वारा|影|sombra|ombre|schatten/.test(lower)) {
+          resolved = "shade";
+        } else {
+          resolved = "direction";
+        }
+      }
+
+      let message = "";
+      if (resolved === "moved") {
+        routeVisible = true;
+        centerMap();
+        const m = {
+          en: `Got it! Your spot is now ${state.name}. The best shady spot nearby is ${spotName}. Walk ${dirLabel} for about ${dist} meters, about ${mins} minutes, to enjoy cool shade and breeze.`,
+          hi: `समझ गया! अब आपकी जगह ${state.name} है। पास की सबसे अच्छी छायादार जगह ${spotName} है। ठंडी हवा और छांव के लिए ${dirLabel} दिशा में लगभग ${dist} मीटर, करीब ${mins} मिनट चलें।`,
+          mr: `छान! आता तुमचे ठिकाण ${state.name} आहे. जवळची उत्तम सावलीची जागा ${spotName} आहे. गार सावली आणि वाऱ्यासाठी ${dirLabel} दिशेने सुमारे ${dist} मीटर, अंदाजे ${mins} मिनिटे चाला.`
+        };
+        message = m[asstLang] || m.en;
+      } else if (resolved === "redirect" || resolved === "opposite") {
+        routeVisible = true;
+        centerMap();
+        const m = {
+          en: `No worries! Let's fix your path from ${state.name}. Turn away from ${oppLabel} and walk ${dirLabel} for about ${dist} meters, about ${mins} minutes, to reach ${spotName}.`,
+          hi: `कोई बात नहीं! ${state.name} से रास्ता ठीक करते हैं। ${oppLabel} से हटकर ${dirLabel} दिशा में लगभग ${dist} मीटर, करीब ${mins} मिनट चलें और ${spotName} पहुंचें।`,
+          mr: `काही हरकत नाही! ${state.name} वरून मार्ग दुरुस्त करूया. ${oppLabel} पासून वळून ${dirLabel} दिशेने सुमारे ${dist} मीटर, अंदाजे ${mins} मिनिटे चालून ${spotName} येथे जा.`
+        };
+        message = m[asstLang] || m.en;
+      } else if (resolved === "shade") {
+        const m = {
+          en: `Near ${state.name}, ${spotName} has ${shade}% shade and ${breeze.toLowerCase()} air. Head ${dirLabel} for about ${dist} meters, about ${mins} minutes, to cool down safely.`,
+          hi: `${state.name} के पास ${spotName} में ${shade}% छाया और ${breeze} हवा है। ठंडक के लिए ${dirLabel} लगभग ${dist} मीटर, करीब ${mins} मिनट जाएं।`,
+          mr: `${state.name} जवळ ${spotName} येथे ${shade}% सावली आणि ${breeze} वारा आहे. गारव्यासाठी ${dirLabel} सुमारे ${dist} मीटर, अंदाजे ${mins} मिनिटे जा.`
+        };
+        message = m[asstLang] || m.en;
+      } else {
+        const m = {
+          en: `From ${state.name}, walk ${dirLabel} for about ${dist} meters, about ${mins} minutes, to reach ${spotName}.`,
+          hi: `${state.name} से ${spotName} जाने के लिए ${dirLabel} दिशा में लगभग ${dist} मीटर, करीब ${mins} मिनट चलें।`,
+          mr: `${state.name} पासून ${spotName} साठी ${dirLabel} दिशेने सुमारे ${dist} मीटर, अंदाजे ${mins} मिनिटे चाला.`
+        };
+        message = m[asstLang] || m.en;
+      }
+
+      asstLastSpoken = message;
+      bubble.textContent = message;
+      appendConversationTurn("assistant", message);
+      if (shouldSpeak) {
+        speakNaturalWords(message);
+      }
+    }
+
+    function runQuickPrompt(mode) {
+      const promptLabels = {
+        direction: "Where is the best shady spot near me?",
+        shade: "How cool and breezy is it over there?"
+      };
+      appendConversationTurn("you", promptLabels[mode] || "Help me with directions.");
+      updateAssistant(mode, "", true);
+    }
+
+    function handleWrongWayFix() {
+      appendConversationTurn("you", "Oops, I think I went the wrong way!");
+      setAssistantListeningUi(false, "Wrong way corrected — map centered and blue arrow updated.");
+      updateAssistant("redirect", "", true);
+    }
+
+    function handleAssistantTextSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById("asstTextInput");
+      const val = inp ? inp.value.trim() : "";
+      if (val) {
+        document.getElementById("asstTranscriptLine").textContent = 'Command: "' + val + '"';
+      }
+      processSpokenOrTypedCommand(val);
+      if (inp) inp.value = "";
+    }
+
+    const REPORT_THRESHOLD = 10;
+    const COOLDOWN_DAYS = 2.5;
+    const COOLDOWN_MS = COOLDOWN_DAYS * 24 * 60 * 60 * 1000;
+    let selectedReason = "Not shady";
+    let spotReports = {};
+    let simulatedOffsetMs = 0;
+
+    let selectedCoolReason = "Deep tree shade";
+    let coolNotes = {};
+
+    function nowMs() {
+      return Date.now() + simulatedOffsetMs;
+    }
+
+    function pickReason(reason, btn) {
+      selectedReason = reason;
+      document.querySelectorAll("#reasonRow .reason-chip").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function pickCoolReason(reason, btn) {
+      selectedCoolReason = reason;
+      document.querySelectorAll("#coolReasonRow .reason-chip").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function submitCoolReason() {
+      const active = topOptions[selectedOptionIdx] || topOptions[0];
+      if (!active) return;
+      const name = active.spot.name;
+      const noteEl = document.getElementById("coolNoteInput");
+      const noteVal = noteEl ? noteEl.value.trim() : "";
+      if (!coolNotes[name]) {
+        coolNotes[name] = { count: 0, reason: selectedCoolReason, note: "" };
+      }
+      coolNotes[name].count += 1;
+      coolNotes[name].reason = selectedCoolReason;
+      if (noteVal) {
+        coolNotes[name].note = noteVal;
+        noteEl.value = "";
+      }
+      render();
+    }
+
+    function isSpotCoolingDown(spotName) {
+      const rec = spotReports[spotName];
+      if (!rec || !rec.hiddenUntil) return false;
+      if (nowMs() >= rec.hiddenUntil) {
+        rec.hiddenUntil = null;
+        rec.flags = 0;
+        rec.lastReason = null;
+        rec.lastNote = "";
+        return false;
+      }
+      return true;
+    }
+
+    function getRemainingCooldownText(spotName) {
+      const rec = spotReports[spotName];
+      if (!rec || !rec.hiddenUntil) return "";
+      const rem = Math.max(0, rec.hiddenUntil - nowMs());
+      const hours = Math.ceil(rem / (60 * 60 * 1000));
+      if (hours >= 24) {
+        const days = (hours / 24).toFixed(1).replace(/\.0$/, "");
+        return `${days}d left`;
+      }
+      return `${hours}h left`;
+    }
+
+    function reportMismatch() {
+      const active = topOptions[selectedOptionIdx] || topOptions[0];
+      if (!active) return;
+      const noteEl = document.getElementById("reasonNoteInput");
+      const noteText = noteEl ? noteEl.value.trim() : "";
+      const name = active.spot.name;
+      if (!spotReports[name]) {
+        spotReports[name] = { flags: 0, lastReason: null, lastNote: "", hiddenUntil: null };
+      }
+      spotReports[name].flags += 1;
+      spotReports[name].lastReason = selectedReason;
+      if (noteText) {
+        spotReports[name].lastNote = noteText;
+        noteEl.value = "";
+      }
+      if (spotReports[name].flags >= REPORT_THRESHOLD) {
+        spotReports[name].hiddenUntil = nowMs() + COOLDOWN_MS;
+        selectedOptionIdx = 0;
+      }
+      render();
+    }
+
+    function advanceCooldownDemo() {
+      simulatedOffsetMs += COOLDOWN_MS;
+      render();
+    }
+
+    let canvas, ctx;
+    let centerView = { lat: 19.0269, lon: 72.8479 };
+    let metersPerPixel = 1.65;
+    let routeVisible = true;
+    let selectedOptionIdx = 0;
+    let topOptions = [];
+
+    let state = {
+      name: "Matunga College Area, Mumbai",
+      lat: 19.0269,
+      lon: 72.8479,
+      shade: 18,
+      temp: 31,
+      noise: "Busy"
+    };
+
+    function distanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const rad = d => (d * Math.PI) / 180;
+      const dLat = rad(lat2 - lat1);
+      const dLon = rad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function getDirectionInfo(lat1, lon1, lat2, lon2) {
+      const rad = d => (d * Math.PI) / 180;
+      const deg = r => (r * 180) / Math.PI;
+      const y = Math.sin(rad(lon2 - lon1)) * Math.cos(rad(lat2));
+      const x = Math.cos(rad(lat1)) * Math.sin(rad(lat2)) - Math.sin(rad(lat1)) * Math.cos(rad(lat2)) * Math.cos(rad(lon2 - lon1));
+      const angle = (deg(Math.atan2(y, x)) + 360) % 360;
+      return DIRECTIONS[Math.round(angle / 45) % 8];
+    }
+
+    function offsetLatLon(lat, lon, northMeters, eastMeters) {
+      const mPerDegLat = 111320;
+      const mPerDegLon = 111320 * Math.cos((lat * Math.PI) / 180);
+      return {
+        lat: Number((lat + northMeters / mPerDegLat).toFixed(5)),
+        lon: Number((lon + eastMeters / mPerDegLon).toFixed(5))
+      };
+    }
+
+    function computeTopThreeOptions(lat, lon) {
+      const localSpots = SPOTS
+        .map(spot => {
+          const dist = distanceMeters(lat, lon, spot.lat, spot.lon);
+          const dir = getDirectionInfo(lat, lon, spot.lat, spot.lon);
+          const mins = Math.max(1, Math.round(dist / 70));
+          const windScore = (spot.wind || 10) * 1.4;
+          const noiseBonus = spot.noise === "Calm" ? 12 : spot.noise === "Moderate" ? 8 : 0;
+          const score = spot.shade * 1.05 + windScore + noiseBonus - dist * 0.08;
+          return { spot, dist, dir, mins, score };
+        })
+        .filter(item => item.dist <= 1600 && !isSpotCoolingDown(item.spot.name))
+        .sort((a, b) => b.score - a.score);
+
+      let picks = localSpots.slice(0, 3);
+
+      const templates = [
+        { suffix: "Shaded Canopy Garden", n: 135, e: 115, shade: 84, wind: 16, breeze: "Breezy", noise: "Calm", vibe: "cool tree canopy + gentle breeze, easy walk!" },
+        { suffix: "Breezy Courtyard Pocket", n: -105, e: -125, shade: 76, wind: 15, breeze: "Breezy", noise: "Calm", vibe: "fresh crosswind + leafy shade, super calm!" },
+        { suffix: "Tree-Lined Cool Walk", n: 90, e: -140, shade: 79, wind: 12, breeze: "Light Breeze", noise: "Moderate", vibe: "friendly shade path + steady air nearby!" }
+      ];
+
+      const shortPlace = state.name.split(",")[0].trim() || "Nearby";
+      for (let i = picks.length; i < 3; i++) {
+        const t = templates[i];
+        const pos = offsetLatLon(lat, lon, t.n, t.e);
+        const spot = {
+          name: `${shortPlace} ${t.suffix}`,
+          place: state.name,
+          lat: pos.lat,
+          lon: pos.lon,
+          shade: t.shade,
+          wind: t.wind,
+          breeze: t.breeze,
+          noise: t.noise,
+          vibe: t.vibe
+        };
+        const dist = distanceMeters(lat, lon, spot.lat, spot.lon);
+        const dir = getDirectionInfo(lat, lon, spot.lat, spot.lon);
+        const mins = Math.max(1, Math.round(dist / 70));
+        picks.push({ spot, dist, dir, mins, score: 100 - i * 5 });
+      }
+
+      const personaLabels = [
+        "Top shade + breeze combo",
+        "Strongest breeze & air flow",
+        "Closest shaded & airy spot"
+      ];
+      return picks.slice(0, 3).map((item, idx) => ({
+        ...item,
+        persona: personaLabels[idx] || "Great shady & windy spot"
+      }));
+    }
+
+    function latLonToXY(lat, lon, w, h) {
+      const mPerDegLat = 111320;
+      const mPerDegLon = 111320 * Math.cos((centerView.lat * Math.PI) / 180);
+      const dxMeters = (lon - centerView.lon) * mPerDegLon;
+      const dyMeters = (centerView.lat - lat) * mPerDegLat;
+      return {
+        x: w / 2 + dxMeters / metersPerPixel,
+        y: h / 2 + dyMeters / metersPerPixel
+      };
+    }
+
+    function xyToLatLon(x, y, w, h) {
+      const mPerDegLat = 111320;
+      const mPerDegLon = 111320 * Math.cos((centerView.lat * Math.PI) / 180);
+      const dxMeters = (x - w / 2) * metersPerPixel;
+      const dyMeters = (y - h / 2) * metersPerPixel;
+      return {
+        lat: Number((centerView.lat - dyMeters / mPerDegLat).toFixed(5)),
+        lon: Number((centerView.lon + dxMeters / mPerDegLon).toFixed(5))
+      };
+    }
+
+    function drawArrowHead(x1, y1, x2, y2, color) {
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const headLen = 11;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMap() {
+      if (!canvas || !ctx) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, rect.width);
+      const h = Math.max(240, rect.height);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      bgGrad.addColorStop(0, "#f5f9f6");
+      bgGrad.addColorStop(1, "#eaf2ed");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const step = 92;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+      for (let gx = 20; gx < w - 20; gx += step) {
+        for (let gy = 28; gy < h - 24; gy += step) {
+          const bw = step - 18;
+          const bh = step - 18;
+          const rad = Math.min(12, bw / 2, bh / 2);
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(gx, gy, bw, bh, rad);
+          } else {
+            ctx.moveTo(gx + rad, gy);
+            ctx.lineTo(gx + bw - rad, gy);
+            ctx.quadraticCurveTo(gx + bw, gy, gx + bw, gy + rad);
+            ctx.lineTo(gx + bw, gy + bh - rad);
+            ctx.quadraticCurveTo(gx + bw, gy + bh, gx + bw - rad, gy + bh);
+            ctx.lineTo(gx + rad, gy + bh);
+            ctx.quadraticCurveTo(gx, gy + bh, gx, gy + bh - rad);
+            ctx.lineTo(gx, gy + rad);
+            ctx.quadraticCurveTo(gx, gy, gx + rad, gy);
+          }
+          ctx.fill();
+        }
+      }
+
+      ctx.fillStyle = "#5d6c64";
+      ctx.font = "600 11px Inter, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("N", w / 2, 20);
+      ctx.fillText("S", w / 2, h - 10);
+      ctx.textAlign = "left";
+      ctx.fillText("W", 12, h / 2 + 4);
+      ctx.textAlign = "right";
+      ctx.fillText("E", w - 12, h / 2 + 4);
+
+      const active = topOptions[selectedOptionIdx] || topOptions[0];
+
+      topOptions.forEach((opt, i) => {
+        const pt = latLonToXY(opt.spot.lat, opt.spot.lon, w, h);
+        const isSelected = i === selectedOptionIdx;
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isSelected ? 18 : 14, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? "rgba(2, 132, 199, 0.14)" : "rgba(16, 185, 129, 0.14)";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isSelected ? 7 : 6, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? "#0284c7" : "#10b981";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.fillStyle = "#14201a";
+        ctx.font = isSelected ? "600 12px Inter, -apple-system, sans-serif" : "500 11px Inter, -apple-system, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`${opt.dir.arrow} ${opt.dir.title} · ~${Math.round(opt.dist)}m`, pt.x + 12, pt.y + 4);
+      });
+
+      const curPt = latLonToXY(state.lat, state.lon, w, h);
+
+      if (routeVisible && active) {
+        const destPt = latLonToXY(active.spot.lat, active.spot.lon, w, h);
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(curPt.x, curPt.y);
+        ctx.lineTo(destPt.x, destPt.y);
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+
+        drawArrowHead(curPt.x, curPt.y, destPt.x, destPt.y, "#0284c7");
+      }
+
+      ctx.beginPath();
+      ctx.arc(curPt.x, curPt.y, 16, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(245, 158, 11, 0.16)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(curPt.x, curPt.y, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#f59e0b";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      const badgeDir = active ? `${active.dir.arrow} ${active.dir.title}` : "";
+      ctx.fillStyle = "#14201a";
+      ctx.font = "600 12px Inter, -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`${state.name} (${badgeDir})`, curPt.x + 12, curPt.y - 8);
+    }
+
+    function renderOptionsList() {
+      const container = document.getElementById("optionsList");
+      container.innerHTML = "";
+      topOptions.forEach((opt, idx) => {
+        const isSelected = idx === selectedOptionIdx;
+        const el = document.createElement("div");
+        el.className = `option-card ${isSelected ? "selected" : ""}`;
+        el.onclick = () => {
+          selectedOptionIdx = idx;
+          routeVisible = true;
+          render();
+          updateAssistant("direction", "", false);
+        };
+        const windTxt = opt.spot.wind ? `${opt.spot.shade}% shade · ${opt.spot.breeze} (${opt.spot.wind} km/h)` : `${opt.spot.shade}% shade`;
+        el.innerHTML = `
+          <div class="option-left">
+            <div class="option-arrow">${opt.dir.arrow}</div>
+            <div>
+              <div class="option-title">${opt.spot.name}</div>
+              <div class="option-sub">${windTxt} · Go ${opt.dir.title}</div>
+            </div>
+          </div>
+          <div class="option-tag">~${Math.round(opt.dist)} m · ${opt.mins} min</div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    function init() {
+      canvas = document.getElementById("spatialCanvas");
+      ctx = canvas.getContext("2d");
+
+      const unlockOnce = function () {
+        unlockAudioOutput();
+        document.removeEventListener("pointerdown", unlockOnce);
+        document.removeEventListener("keydown", unlockOnce);
+      };
+      document.addEventListener("pointerdown", unlockOnce, { passive: true });
+      document.addEventListener("keydown", unlockOnce, { passive: true });
+
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.getVoices();
+          window.speechSynthesis.onvoiceschanged = function () {
+            window.speechSynthesis.getVoices();
+          };
+        } catch (_) {}
+      }
+
+      canvas.addEventListener("click", e => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const coords = xyToLatLon(x, y, rect.width, rect.height);
+        state.lat = coords.lat;
+        state.lon = coords.lon;
+        state.name = `Spot (${coords.lat.toFixed(4)}, ${coords.lon.toFixed(4)})`;
+        state.shade = 15;
+        state.noise = "Busy";
+        selectedOptionIdx = 0;
+        routeVisible = true;
+        syncInputs();
+        render();
+        updateAssistant("direction", "", true);
+      });
+
+      window.addEventListener("resize", drawMap);
+      syncInputs();
+      render();
+      renderConversationThread();
+      updateAssistant("direction", "", false);
+    }
+
+    function setAssistantListeningUi(isActive, statusText) {
+      listeningActive = Boolean(isActive);
+      const orb = document.getElementById("asstOrb");
+      const btn = document.getElementById("asstMicBtn");
+      const icon = document.getElementById("asstMicIcon");
+      const label = document.getElementById("asstMicLabel");
+      const line = document.getElementById("asstTranscriptLine");
+
+      if (orb) orb.classList.toggle("active", listeningActive);
+      if (btn) btn.classList.toggle("listening", listeningActive);
+      if (icon) icon.textContent = listeningActive ? "⏹" : "🎤";
+      if (label) {
+        label.textContent = listeningActive
+          ? "Listening... Tap to Stop"
+          : "Tap Mic & Say Where You Are";
+      }
+      if (line && statusText) {
+        line.textContent = statusText;
+      }
+    }
+
+    function syncAssistantLanguage(langCode) {
+      if (!langCode || !LANG_LOCALE[langCode]) return;
+      asstLang = langCode;
+      const sel = document.getElementById("asstLangSelect");
+      if (sel && sel.value !== langCode) {
+        sel.value = langCode;
+      }
+    }
+
+    function onAsstLangChange() {
+      const sel = document.getElementById("asstLangSelect");
+      if (sel && LANG_LOCALE[sel.value]) {
+        asstLang = sel.value;
+      }
+      updateAssistant("direction", "", true);
+    }
+
+    function toggleAssistantMic() {
+      unlockAudioOutput();
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        setAssistantListeningUi(false, "Microphone speech recognition is not supported here. Type a place name or tap a quick button.");
+        return;
+      }
+
+      if (listeningActive && speechRec) {
+        try { speechRec.stop(); } catch (_) {}
+        setAssistantListeningUi(false, "Stopped listening.");
+        return;
+      }
+
+      try {
+        speechRec = new SpeechRecognition();
+        speechRec.lang = LANG_LOCALE[asstLang] || "en-US";
+        speechRec.interimResults = true;
+        speechRec.continuous = false;
+        speechRec.maxAlternatives = 1;
+
+        speechRec.onstart = function () {
+          setAssistantListeningUi(true, "Listening... speak your place or question.");
+        };
+
+        speechRec.onresult = function (event) {
+          let interim = "";
+          let finalText = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript || "";
+            if (event.results[i].isFinal) {
+              finalText += transcript;
+            } else {
+              interim += transcript;
+            }
+          }
+          if (interim) {
+            setAssistantListeningUi(true, 'Hearing: "' + interim + '"');
+          }
+          if (finalText.trim()) {
+            const spoken = finalText.trim();
+            setAssistantListeningUi(false, 'Heard: "' + spoken + '"');
+            processSpokenOrTypedCommand(spoken);
+          }
+        };
+
+        speechRec.onerror = function (err) {
+          setAssistantListeningUi(false, err && err.error === "not-allowed"
+            ? "Microphone access was blocked. Allow mic permission or type below."
+            : "Could not hear clearly. Try again or type below.");
+        };
+
+        speechRec.onend = function () {
+          if (listeningActive) {
+            setAssistantListeningUi(false, "Ready.");
+          }
+        };
+
+        speechRec.start();
+      } catch (_) {
+        setAssistantListeningUi(false, "Voice mic could not start. Type a place or tap a quick button.");
+      }
+    }
+
+    function syncInputs() {
+      const nameEl = document.getElementById("nameField");
+      const shadeEl = document.getElementById("shadeSlider");
+      const shadeNumEl = document.getElementById("shadeNum");
+      const tempEl = document.getElementById("tempSlider");
+      const tempNumEl = document.getElementById("tempNum");
+      const noiseEl = document.getElementById("noiseField");
+
+      if (nameEl) nameEl.value = state.name;
+      if (shadeEl) shadeEl.value = state.shade;
+      if (shadeNumEl) shadeNumEl.textContent = state.shade + "%";
+      if (tempEl) tempEl.value = state.temp;
+      if (tempNumEl) tempNumEl.textContent = state.temp + "°C";
+      if (noiseEl) noiseEl.value = state.noise;
+    }
+
+    function applyControls() {
+      const nameEl = document.getElementById("nameField");
+      const shadeEl = document.getElementById("shadeSlider");
+      const tempEl = document.getElementById("tempSlider");
+      const noiseEl = document.getElementById("noiseField");
+
+      state.name = (nameEl && nameEl.value.trim()) || "Selected Spot";
+      state.shade = shadeEl ? (parseInt(shadeEl.value, 10) || 0) : state.shade;
+      state.temp = tempEl ? (parseInt(tempEl.value, 10) || 31) : state.temp;
+      state.noise = noiseEl ? noiseEl.value : state.noise;
+      render();
+    }
+
+    function render() {
+      topOptions = computeTopThreeOptions(state.lat, state.lon);
+      const best = topOptions[0];
+      const active = topOptions[selectedOptionIdx] || best;
+
+      const areaBadge = document.getElementById("areaBadge");
+      const spotName = document.getElementById("spotName");
+      const spotMeta = document.getElementById("spotMeta");
+      const spotPill = document.getElementById("spotPill");
+      const bestPickLine = document.getElementById("bestPickLine");
+      const coordsEl = document.getElementById("sidebarCoords");
+
+      if (areaBadge && active) {
+        areaBadge.textContent = `${state.name} · ${active.dir.arrow} ${active.dir.title}`;
+      }
+      if (spotName) spotName.textContent = state.name;
+      if (spotMeta) {
+        spotMeta.textContent = `${state.lat.toFixed(4)}, ${state.lon.toFixed(4)} · ${state.shade}% shade · ${state.temp}°C · ${state.noise}`;
+      }
+      if (coordsEl) {
+        const latHem = state.lat >= 0 ? "N" : "S";
+        const lonHem = state.lon >= 0 ? "E" : "W";
+        coordsEl.textContent = `${Math.abs(state.lat).toFixed(5)}° ${latHem}, ${Math.abs(state.lon).toFixed(5)}° ${lonHem}`;
+      }
+      if (spotPill) {
+        if (state.shade >= 45) {
+          spotPill.textContent = "Shady Spot";
+          spotPill.className = "pill pill-shady";
+        } else {
+          spotPill.textContent = "Low Shade";
+          spotPill.className = "pill pill-low";
+        }
+      }
+      if (bestPickLine && best) {
+        bestPickLine.textContent = `The Best Place that I'll recommend is ${best.spot.name} — ${best.spot.vibe}`;
+      }
+
+      renderOptionsList();
+      updateCoolStatus(active);
+      updateFlagStatus(active);
+      drawMap();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateCoolStatus(active) {
+      const el = document.getElementById("coolStatus");
+      if (!el || !active) return;
+      const rec = coolNotes[active.spot.name];
+      if (!rec) {
+        el.innerHTML = `Why it feels cool here: ${escapeHtml(active.spot.vibe)}`;
+        return;
+      }
+      const noteTxt = rec.note ? ` — "${escapeHtml(rec.note)}"` : "";
+      el.innerHTML = `Cool reason (${rec.count}): <strong>${escapeHtml(rec.reason)}</strong>${noteTxt}`;
+    }
+
+    function updateFlagStatus(active) {
+      const el = document.getElementById("flagStatus");
+      if (!el || !active) return;
+      const rec = spotReports[active.spot.name] || { flags: 0, lastReason: null, lastNote: "", hiddenUntil: null };
+      const coolingSpots = Object.entries(spotReports)
+        .filter(([n]) => isSpotCoolingDown(n))
+        .map(([n, r]) => {
+          const notePart = r.lastNote ? ` — "${escapeHtml(r.lastNote)}"` : "";
+          return `${escapeHtml(n)}${r.lastReason ? " · " + escapeHtml(r.lastReason) : ""}${notePart} (${getRemainingCooldownText(n)})`;
+        });
+
+      const noteLine = rec.lastNote ? ` Last note: "${escapeHtml(rec.lastNote)}".` : "";
+      let base = `${rec.flags}/${REPORT_THRESHOLD} flags on "${escapeHtml(active.spot.name)}" · Fixed rule: 10 flags pause for 2.5d, then return.${noteLine}`;
+      if (coolingSpots.length > 0) {
+        base += ` Paused now: ${coolingSpots.join("; ")}. <button type="button" onclick="advanceCooldownDemo()" style="background:none;border:none;color:#0f6e4b;text-decoration:underline;cursor:pointer;font-size:inherit;padding:0;">+2.5d test</button>`;
+      }
+      el.innerHTML = base;
+    }
+
+    function showRoute() {
+      routeVisible = true;
+      drawMap();
+      updateAssistant("direction", "", true);
+    }
+
+    function moveToActiveOption() {
+      const active = topOptions[selectedOptionIdx];
+      if (!active) return;
+      state.lat = active.spot.lat;
+      state.lon = active.spot.lon;
+      state.name = active.spot.name;
+      state.shade = active.spot.shade;
+      state.noise = active.spot.noise;
+      centerView = { lat: state.lat, lon: state.lon };
+      selectedOptionIdx = 0;
+      routeVisible = true;
+      syncInputs();
+      render();
+      updateAssistant("moved", "", true);
+    }
+
+    let liveLocationWatchId = null;
+
+    function toggleLiveLocation() {
+      unlockAudioOutput();
+      const btn = document.getElementById("liveLocBtn");
+      const line = document.getElementById("asstTranscriptLine");
+
+      if (!("geolocation" in navigator)) {
+        if (line) line.textContent = "Live location is not supported in this browser.";
+        return;
+      }
+
+      if (liveLocationWatchId !== null) {
+        navigator.geolocation.clearWatch(liveLocationWatchId);
+        liveLocationWatchId = null;
+        if (btn) btn.textContent = "📍 Live Location";
+        if (line) line.textContent = "Live location tracking stopped.";
+        return;
+      }
+
+      if (btn) btn.textContent = "⏳ Locating...";
+      if (line) line.textContent = "Requesting your live location...";
+
+      liveLocationWatchId = navigator.geolocation.watchPosition(
+        function (pos) {
+          const lat = Number(pos.coords.latitude.toFixed(5));
+          const lon = Number(pos.coords.longitude.toFixed(5));
+          const acc = Math.round(pos.coords.accuracy || 0);
+
+          state.lat = lat;
+          state.lon = lon;
+          state.name = `Live Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+          state.shade = 20;
+          state.noise = "Moderate";
+          centerView = { lat: state.lat, lon: state.lon };
+          selectedOptionIdx = 0;
+          routeVisible = true;
+
+          if (btn) btn.textContent = "🟢 Live On";
+          if (line) line.textContent = `Live location active (±${acc}m): ${lat}, ${lon}`;
+
+          syncInputs();
+          render();
+          updateAssistant("moved", "", true);
+        },
+        function (err) {
+          if (liveLocationWatchId !== null) {
+            navigator.geolocation.clearWatch(liveLocationWatchId);
+            liveLocationWatchId = null;
+          }
+          if (btn) btn.textContent = "📍 Live Location";
+          if (line) {
+            if (err && err.code === err.PERMISSION_DENIED) {
+              line.textContent = "Location permission denied. Allow location access or type a place.";
+            } else {
+              line.textContent = "Could not fetch live location. Try again or type a place.";
+            }
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 5000
+        }
+      );
+    }
+
+    function centerMap() {
+      centerView = { lat: state.lat, lon: state.lon };
+      drawMap();
+    }
+
+    function selectPreset(idx, btn) {
+      document.querySelectorAll(".place-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const p = PRESETS[idx];
+      if (!p) return;
+      state.name = p.name;
+      state.lat = p.lat;
+      state.lon = p.lon;
+      state.shade = idx === 0 ? 18 : 22;
+      state.noise = "Busy";
+      centerView = { lat: p.lat, lon: p.lon };
+      selectedOptionIdx = 0;
+      routeVisible = true;
+      syncInputs();
+      render();
+      updateAssistant("moved", "", true);
+    }
+
+    async function searchPlace(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById("searchInput");
+      const q = inputEl ? inputEl.value.trim() : "";
+      if (!q) return;
+      const moved = await moveMapToPlaceName(q);
+      if (moved) {
+        updateAssistant("moved", q, true);
+      }
+    }
+
+    window.addEventListener("error", function (ev) {
+      if (ev && ev.message && ev.message.includes("Script error")) {
+        ev.preventDefault();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
